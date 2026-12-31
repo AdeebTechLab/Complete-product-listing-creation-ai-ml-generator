@@ -21,7 +21,7 @@ from app.core.exceptions import (
     NoProductDetectedError,
     RequestTimeoutError,
 )
-from app.models.enums import Category, Condition
+from app.models.enums import Category, Condition, Marketplace
 from app.models.image import ImagePayload, UploadedImage
 from app.models.listing import ListingResponse
 from app.prompts.listing_prompt import NO_PRODUCT_ERROR, build_listing_prompt
@@ -72,21 +72,21 @@ class ListingService:
         self._vision = vision
         self._settings = settings
 
-    async def generate(self, uploads: Sequence[UploadedImage]) -> ListingResponse:
+    async def generate(self, uploads: Sequence[UploadedImage], platform: Marketplace = Marketplace.GENERIC) -> ListingResponse:
         """Build a listing, bounded by the overall ``request_timeout`` deadline."""
         try:
             return await asyncio.wait_for(
-                self._generate(uploads), timeout=self._settings.request_timeout
+                self._generate(uploads, platform), timeout=self._settings.request_timeout
             )
         except asyncio.TimeoutError as exc:
             logger.warning("request_deadline_exceeded")
             raise RequestTimeoutError() from exc
 
-    async def _generate(self, uploads: Sequence[UploadedImage]) -> ListingResponse:
+    async def _generate(self, uploads: Sequence[UploadedImage], platform: Marketplace = Marketplace.GENERIC) -> ListingResponse:
         started = time.perf_counter()
         payloads = await self._prepare_images(uploads)
         notes = self._quality_notes(payloads)
-        prompt = build_listing_prompt(len(payloads), notes)
+        prompt = build_listing_prompt(len(payloads), notes, platform=platform)
 
         listing: ListingResponse | None = None
         attempts = self._settings.max_ai_attempts
@@ -105,7 +105,7 @@ class ListingService:
                 if attempt == attempts:
                     raise ListingValidationError() from exc
                 feedback = retry_feedback(exc.rules) if isinstance(exc, GuardrailViolation) else ""
-                prompt = build_listing_prompt(len(payloads), notes, feedback or None)
+                prompt = build_listing_prompt(len(payloads), notes, feedback or None, platform=platform)
 
         assert listing is not None
         listing = self._apply_quality_downgrade(listing, payloads)
