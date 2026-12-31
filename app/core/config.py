@@ -16,7 +16,9 @@ class Settings(BaseSettings):
 
     # --- Vision provider -------------------------------------------------
     gemini_api_key: SecretStr = Field(..., description="Google Gemini API key")
-    gemini_model: str = "gemini-3.6-flash"
+    gemini_model: str = "gemini-2.5-flash"
+    pollinations_api_key: SecretStr = SecretStr("")
+    pollinations_image_model: str = ""
     gemini_temperature: float = Field(default=0.2, ge=0.0, le=2.0)
     # Gemini 2.5 "thinking" tokens count toward this limit, so keep it generous.
     gemini_max_output_tokens: int = Field(default=4096, ge=256)

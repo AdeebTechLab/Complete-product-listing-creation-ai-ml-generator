@@ -1,0 +1,7 @@
+VisionCart studio patch for the working API edition
+Stop the server and back up your current app and public folders. Merge the extracted app, public and tests folders into VisionCart_AI (beside START_WINDOWS.bat). Replace matching files only. Leave your existing .env and working Pollinations service in place.
+Run .\START_WINDOWS.bat and hard refresh with Ctrl+F5. Keep the API key restricted to Quest balance. No new packages.
+For the first test leave auto generation off. Upload one product, generate the listing, check Detected product and visible features, then request two views. Use the first photo as the main reference. If generating without a linked listing, Gemini can do one additional product identification call.
+Studio sends generated candidates and the original to Gemini for one comparison per set. This uses API quota. Review is heuristic and may miss errors or reject good results. Check the first reference against each image. No automatic image retries. If Gemini is unavailable, unverified results are retained without cropping. Cropping removes context, not a substitute for high-resolution detail. Unseen geometry and fit remain estimates.
+Offline tests from the project root
+.\.venv\Scripts\python.exe -m unittest tests.test_angle_upgrade tests.test_studio_review

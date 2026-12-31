@@ -1,0 +1,35 @@
+{
+  "architecture": "mobilenet_v3_small",
+  "classes": [
+    "Bags",
+    "Beauty_Personal_Care",
+    "Clothing",
+    "Eyewear",
+    "Footwear",
+    "Jewellery",
+    "Watches"
+  ],
+  "input_size": [
+    176,
+    176
+  ],
+  "resize_mode": "letterbox_white",
+  "mean": [
+    0.48500001430511475,
+    0.4560000002384186,
+    0.4059999883174896
+  ],
+  "std": [
+    0.2290000021457672,
+    0.2240000069141388,
+    0.22499999403953552
+  ],
+  "temperature": 0.55,
+  "reject_threshold": 0.55,
+  "margin_threshold": 0.12,
+  "dataset": "ashraq/fashion-product-images-small",
+  "dataset_licence": "unspecified_upstream",
+  "label_mapping_version": 1,
+  "seed": 42,
+  "best_epoch": 6
+}

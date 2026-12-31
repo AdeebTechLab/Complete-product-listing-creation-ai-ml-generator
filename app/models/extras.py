@@ -2,7 +2,7 @@
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.enums import Category, Condition
+from app.models.enums import Category, Condition, Marketplace
 
 
 class ExpandDescriptionRequest(BaseModel):
@@ -10,6 +10,7 @@ class ExpandDescriptionRequest(BaseModel):
 
     model_config = ConfigDict(str_strip_whitespace=True, extra="ignore")
 
+    platform: Marketplace = Marketplace.GENERIC
     detected_item: str = Field(..., min_length=1, max_length=120)
     category: Category
     condition_estimate: Condition
@@ -28,6 +29,7 @@ class RelatedImage(BaseModel):
     mime_type: str = "image/jpeg"
     data_base64: str
     ai_generated: bool = True
+    review_note: str = ""
 
 
 AI_IMAGE_NOTICE = (

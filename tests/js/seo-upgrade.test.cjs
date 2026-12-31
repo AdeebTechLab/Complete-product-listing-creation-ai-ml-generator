@@ -1,0 +1,16 @@
+'use strict';
+const fs=require('node:fs');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const js=fs.readFileSync(path.join(__dirname,'../../public/dashboard.js'),'utf8');
+const code=js.slice(js.indexOf('function analyzeSEO('),js.indexOf('function quality('));
+const analyze=vm.runInNewContext(code+'\nanalyzeSEO');
+const empty={suggested_title:'',suggested_description:'',tags:[],focus_keyword:'',extracted_features:[],category:'',condition_estimate:''};
+assert.equal(analyze(empty).score,0);
+const complete={...empty,suggested_title:'Black dress shoes with lace closure',suggested_description:'Black dress shoes pictured with a lace closure, dark sole and polished appearance. Review the photos for visible details.',focus_keyword:'black dress shoes',tags:['black dress shoes','lace closure','dark sole','polished appearance','shoes'],extracted_features:['Lace closure','Dark sole'],category:'Fashion',condition_estimate:'Unable to Determine'};
+assert.equal(analyze(complete).score,100);
+assert.equal(analyze({...complete,focus_keyword:'unknown model'}).score,75);
+assert.equal(analyze({...complete,tags:['black dress shoes','black dress shoes','black dress shoes','black dress shoes','black dress shoes']}).score,85);
+assert.equal(analyze({...complete,focus_keyword:'shoe'}).checks.find(x=>x.name==='Focus keyword in title').pass,false);
+console.log('SEO tests passed: empty, complete, missing keyword, duplicate tags, whole-word matching');

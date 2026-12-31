@@ -1,0 +1,3 @@
+# Optional legacy Gemini provider only (AI_PROVIDER=gemini).
+-r requirements.txt
+google-genai>=1.0

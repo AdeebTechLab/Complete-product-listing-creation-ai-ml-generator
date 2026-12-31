@@ -1,3 +1,4 @@
+from app.services.pollinations_service import PollinationsService
 """FastAPI application factory.
 
 Run:  uvicorn app.main:app --reload
@@ -8,7 +9,8 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, FileResponse
+from pathlib import Path
 
 from app.api.errors import register_exception_handlers
 from app.api.middleware import install_request_context
@@ -50,7 +52,7 @@ def _build_services(settings: Settings) -> dict:
     return {
         "listing_service": ListingService(images, ResilientVision(gemini, settings), settings),
         "description_service": DescriptionService(gemini, settings),
-        "related_images_service": RelatedImagesService(images, gemini, settings),
+        "related_images_service": RelatedImagesService(images, PollinationsService(settings), settings),
     }
 
 
@@ -104,6 +106,14 @@ def create_app(
 
     @app.get("/", include_in_schema=False, response_class=HTMLResponse)
     async def index() -> HTMLResponse:
+        return HTMLResponse((Path(__file__).resolve().parent.parent / "public" / "dashboard.html").read_text(encoding="utf-8"))
+
+    @app.get("/dashboard.js", include_in_schema=False)
+    async def dashboard_js():
+        return FileResponse(Path(__file__).resolve().parent.parent / "public" / "dashboard.js", media_type="application/javascript")
+
+    @app.get("/legacy", include_in_schema=False, response_class=HTMLResponse)
+    async def legacy():
         return HTMLResponse(INDEX_HTML)
 
     return app

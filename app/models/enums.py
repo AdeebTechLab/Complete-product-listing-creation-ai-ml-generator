@@ -19,3 +19,13 @@ class Condition(str, Enum):
     USED_FAIR = "Used - Fair Condition"
     POOR = "Poor Condition"
     UNABLE_TO_DETERMINE = "Unable to Determine"
+
+
+class Marketplace(str, Enum):
+    GENERIC = "Generic"
+    AMAZON = "Amazon"
+    EBAY = "eBay"
+    SHOPIFY = "Shopify"
+    DARAZ = "Daraz"
+    ETSY = "Etsy"
+    FACEBOOK = "Facebook Marketplace"

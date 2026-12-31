@@ -5,7 +5,7 @@ No provider (Gemini) logic lives here.
 
 import asyncio
 import logging
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile
 
@@ -24,6 +24,7 @@ from app.core.exceptions import (
     RequestTimeoutError,
 )
 from app.models.image import UploadedImage
+from app.models.enums import Marketplace
 from app.models.extras import ExpandDescriptionRequest, ExpandedDescription, RelatedImagesResponse
 from app.models.listing import ListingResponse
 from app.services.description_service import DescriptionService
@@ -72,6 +73,7 @@ async def generate_listing(
     ],
     service: Annotated[ListingService, Depends(get_listing_service)],
     settings: Annotated[Settings, Depends(get_app_settings)],
+    platform: Annotated[Marketplace, Form(description="Optional marketplace writing style")] = Marketplace.GENERIC,
 ) -> ListingResponse:
     if len(images) > settings.max_images_per_request:
         raise InvalidImageError(
@@ -81,7 +83,7 @@ async def generate_listing(
         await _read_limited(f, i, settings.max_image_size_bytes, settings.max_image_size_mb)
         for i, f in enumerate(images, start=1)
     ]
-    return await service.generate(uploads)
+    return await service.generate(uploads, platform=platform)
 
 
 _COMMON_ERRORS = {
@@ -135,6 +137,10 @@ async def generate_images(
     service: Annotated[RelatedImagesService, Depends(get_related_images_service)],
     settings: Annotated[Settings, Depends(get_app_settings)],
     detected_item: Annotated[str | None, Form(max_length=120)] = None,
+    view_mode: Annotated[Literal["related", "angles", "studio"], Form(description="Related illustrations or different camera viewpoints")] = "related",
+    angle_count: Annotated[int | None, Form(ge=2, le=3, description="Number of requested angle illustrations")] = None,
+    presentation: Annotated[Literal["auto", "wearable", "product"], Form()] = "auto",
+    model_style: Annotated[Literal["auto", "male", "female"], Form()] = "auto",
 ) -> RelatedImagesResponse:
     if not settings.enable_image_generation:
         raise FeatureDisabledError("Related image generation is turned off.")
@@ -148,7 +154,7 @@ async def generate_images(
     ]
     try:
         return await asyncio.wait_for(
-            service.generate(uploads, detected_item), timeout=settings.request_timeout
+            service.generate(uploads, detected_item, view_mode=view_mode, angle_count=angle_count, presentation=presentation, model_style=model_style), timeout=settings.request_timeout
         )
     except asyncio.TimeoutError as exc:
         raise RequestTimeoutError() from exc
